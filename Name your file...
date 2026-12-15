@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>精神保健福祉士 国家試験対策</title>
+<style>
+body{font-family:sans-serif;background:#f1f5f9;color:#243247;margin:0;padding:20px}
+main{max-width:650px;margin:30px auto;background:white;padding:25px;border-radius:18px}
+h1{color:#315f9d;font-size:24px}
+button{padding:13px;margin:6px 0;border:0;border-radius:9px;background:#315f9d;color:white;font-size:16px;cursor:pointer;width:100%}
+.choice{background:#edf2f8;color:#243247;text-align:left}
+#result{background:#e9f7ef;padding:15px;margin-top:15px;border-radius:10px}
+.small{color:#64748b;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>📚 精神保健福祉士 国家試験対策</h1>
+<p>5問ずつ挑戦して、知識を身につけましょう。</p>
+<p id="progress">準備完了</p>
+<h2 id="question">学習を始めましょう！</h2>
+<div id="choices"></div>
+<div id="result" hidden></div>
+<button id="start">学習スタート</button>
+<button id="next" hidden>次の問題</button>
+<p class="small">※収録問題はオリジナルの学習用問題です。公式過去問ではありません。</p>
+</main>
+<script>
+const questions=[
+{q:"自己決定の尊重として適切なのは？",c:["支援者が決める","本人が情報を得て自分で選べるよう支援する","家族が必ず決める","本人の希望を聞かない"],a:1,e:"本人が必要な情報を得て、自分の意思で選択できるよう支援します。"},
+{q:"うつ病のある人への相談対応で適切なのは？",c:["気合いで治すよう伝える","つらさを受け止め、生活や安全面を確認する","すぐ大きな決断を勧める","話を聞かない"],a:1,e:"本人の苦痛を受け止め、睡眠や食事、安全面などを丁寧に確認します。"},
+{q:"地域移行支援の目的は？",c:["入院を長期化する","地域生活への移行を支援する","支援を終了する","本人の希望を無視する"],a:1,e:"住居の確保や新生活の準備など、地域生活への移行を支えます。"},
+{q:"成年後見制度について正しいものは？",c:["権利や財産を法律的に支援する制度","選挙権を必ず失う制度","家族が自由に決める制度","医療機関だけの制度"],a:0,e:"判断能力が不十分な人の権利や財産を守り、契約などを支援します。"},
+{q:"ストレングス視点とは？",c:["弱点だけを見る","本人の強みや希望、周囲の資源を生かす","支援者の価値観を押しつける","挑戦をすべて止める"],a:1,e:"本人の能力、経験、関心、希望などの強みに注目します。"},
+{q:"統合失調症の陽性症状は？",c:["幻聴","意欲低下","感情表出の乏しさ","引きこもり"],a:0,e:"幻聴や妄想は陽性症状です。意欲低下などは陰性症状です。"},
+{q:"支援会議で大切なことは？",c:["本人抜きで決める","本人の意向と関係者の役割を共有する","情報を無制限に公開する","振り返りをしない"],a:1,e:"本人の意向を中心に、必要な関係者と目標や役割を共有します。"},
+{q:"合理的配慮とは？",c:["申出を無視する","状況に応じ必要な調整を検討する","全員に同じ対応だけをする","本人の意向を聞かない"],a:1,e:"社会的障壁を取り除くため、個々の状況に応じて調整します。"},
+{q:"アセスメントで行うことは？",c:["初回だけで決める","本人の希望や環境、強みや課題を把握する","診断名だけで決める","推測だけで決める"],a:1,e:"本人の状況を多面的に把握し、支援目標を検討します。"},
+{q:"地域包括ケアの考え方は？",c:["医療だけで支える","医療・福祉・住まいなどが連携する","病院内だけで支援する","本人の参加は不要"],a:1,e:"医療・福祉・住まい・就労などが連携して地域生活を支えます。"}
+];
+let list=[],n=0,score=0,locked=false;
+const $=id=>document.getElementById(id);
+function start(){
+list=[...questions].sort(()=>Math.random()-.5).slice(0,5);
+n=0;score=0;show();
+$("start").hidden=true;
+}
+function show(){
+locked=false;
+$("result").hidden=true;
+$("next").hidden=true;
+$("progress").textContent=`第${n+1}問 / 5問`;
+$("question").textContent=list[n].q;
+$("choices").innerHTML="";
+list[n].c.forEach((v,i)=>{
+let b=document.createElement("button");
+b.className="choice";b.textContent=`${i+1}. ${v}`;
+b.onclick=()=>answer(i);
+$("choices").appendChild(b);
+});
+}
+function answer(i){
+if(locked)return;
+locked=true;
+let q=list[n],ok=i===q.a;
+if(ok)score++;
+[...$("choices").children].forEach((b,j)=>{
+b.disabled=true;
+if(j===q.a)b.style.background="#bde8ca";
+else if(j===i)b.style.background="#ffd1cc";
+});
+$("result").hidden=false;
+$("result").innerHTML=`<b>${ok?"正解！":"不正解"}</b><p>正解：${q.c[q.a]}</p><p>${q.e}</p>`;
+$("next").hidden=false;
+$("next").textContent=n===4?"結果を見る":"次の問題";
+}
+function next(){
+if(n<4){n++;show();}
+else{
+$("progress").textContent="学習終了";
+$("question").textContent=`結果：5問中 ${score}問正解！`;
+$("choices").innerHTML="";
+$("result").hidden=false;
+$("result").textContent=score===5?"全問正解！すばらしい！":"解説を復習して、もう一度挑戦しましょう。";
+$("next").hidden=true;
+$("start").hidden=false;
+$("start").textContent="もう一度挑戦";
+}
+}
+$("start").onclick=start;
+$("next").onclick=next;
+</script>
+</body>
+</html>
