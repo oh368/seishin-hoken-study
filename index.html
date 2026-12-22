@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f0ff">
+<title>🌸 精神保健福祉士 合格への道</title>
+<style>
+:root {
+  --ink:#29243b; --muted:#746d83; --purple:#7055b8; --purple-dark:#543d96;
+  --pink:#f4a8c5; --paper:#fff; --bg:#f7f3ff; --green:#21865b; --red:#c34c61;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; min-height:100vh; padding:24px 14px 40px;
+  font-family: system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink);
+  background:radial-gradient(circle at 10% 5%,#ffe5ef 0,transparent 28%),
+             radial-gradient(circle at 95% 20%,#e4eaff 0,transparent 30%),var(--bg);
+}
+main { width:min(760px,100%); margin:0 auto; }
+header { text-align:center; padding:18px 10px 22px; }
+.logo { font-size:38px; margin-bottom:8px; }
+h1 { margin:0; font-size:clamp(25px,5vw,38px); line-height:1.35; color:var(--purple-dark); }
+.subtitle { margin:10px 0 0; color:var(--muted); font-size:14px; }
+.card {
+  background:rgba(255,255,255,.94); border:1px solid #eee7fa; border-radius:24px;
+  padding:clamp(20px,4vw,34px); box-shadow:0 12px 35px rgba(76,55,120,.09);
+}
+.start-note { text-align:center; color:var(--muted); line-height:1.8; }
+.stats { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:20px 0; }
+.pill { background:#f1edfb; color:var(--purple-dark); border-radius:999px; padding:8px 14px; font-size:13px; font-weight:700; }
+button {
+  font:inherit; cursor:pointer; border:0; border-radius:14px; transition:transform .12s,background .12s;
+}
+button:focus-visible { outline:3px solid #e4a2c0; outline-offset:3px; }
+button:active { transform:scale(.985); }
+.primary {
+  display:block; width:100%; max-width:360px; margin:22px auto 0; padding:15px 20px;
+  background:var(--purple); color:white; font-weight:800; font-size:17px;
+}
+.primary:hover { background:var(--purple-dark); }
+.progress-wrap { height:9px; background:#eeeaf5; border-radius:99px; overflow:hidden; margin:12px 0 22px; }
+.progress { height:100%; width:0; background:linear-gradient(90deg,var(--purple),var(--pink)); transition:width .2s; }
+.question-meta { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:13px; font-weight:700; }
+h2 { font-size:clamp(19px,3.8vw,25px); line-height:1.6; margin:18px 0 20px; }
+.choices { display:grid; gap:11px; }
+.choice {
+  text-align:left; width:100%; padding:15px 16px; color:var(--ink); background:#faf9fd;
+  border:2px solid #eeeaf5; line-height:1.5; font-weight:600;
+}
+.choice:hover:not(:disabled) { border-color:#b9a9e2; background:#f5f1ff; }
+.choice:disabled { cursor:default; opacity:1; }
+.choice.correct { border-color:var(--green); background:#eaf8f1; color:#176442; }
+.choice.wrong { border-color:var(--red); background:#fff0f2; color:#a33449; }
+.feedback { margin-top:18px; border-radius:16px; padding:16px; background:#f5f2fb; line-height:1.7; }
+.feedback.good { background:#eaf8f1; }
+.feedback.bad { background:#fff0f2; }
+.feedback strong { display:block; margin-bottom:5px; }
+.hidden { display:none !important; }
+.result-score { font-size:48px; color:var(--purple-dark); font-weight:900; text-align:center; margin:12px 0; }
+.result-message { text-align:center; font-weight:700; font-size:18px; }
+.result-detail { text-align:center; color:var(--muted); line-height:1.8; }
+footer { text-align:center; color:var(--muted); font-size:12px; line-height:1.7; padding:20px 12px; }
+.small-btn { background:#f1edfb; color:var(--purple-dark); padding:12px 16px; font-weight:700; }
+.disclaimer { font-size:12px; color:var(--muted); line-height:1.7; margin-top:20px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo" aria-hidden="true">🌸 📚</div>
+    <h1>精神保健福祉士<br>合格への道</h1>
+    <p class="subtitle">毎日の学びを、合格につなげよう。</p>
+  </header>
+
+  <section id="home" class="card">
+    <p class="start-note">精神保健福祉士の国家試験対策クイズに挑戦！<br>全5問、解説を読みながら楽しく学ぼう。</p>
+    <div class="stats">
+      <span class="pill">✏️ 4択クイズ</span>
+      <span class="pill">📖 解説つき</span>
+      <span class="pill">⭐ 全5問</span>
+    </div>
+    <button class="primary" id="startBtn">クイズを始める ▶</button>
+    <p class="disclaimer">※このアプリの問題は学習用のオリジナル例題です。実際の国家試験の過去問そのものではありません。</p>
+  </section>
+
+  <section id="quiz" class="card hidden" aria-live="polite">
+    <div class="question-meta"><span id="questionNumber">第1問 / 5問</span><span id="scoreLabel">正解 0問</span></div>
+    <div class="progress-wrap"><div id="progress" class="progress"></div></div>
+    <h2 id="questionText"></h2>
+    <div id="choices" class="choices"></div>
+    <div id="feedback" class="feedback hidden"></div>
+    <button id="nextBtn" class="primary hidden">次の問題へ →</button>
+  </section>
+
+  <section id="result" class="card hidden" aria-live="polite">
+    <p class="start-note">🎉 チャレンジ終了！</p>
+    <div id="resultScore" class="result-score">0 / 5</div>
+    <p id="resultMessage" class="result-message"></p>
+    <p id="resultDetail" class="result-detail"></p>
+    <button id="againBtn" class="primary">もう一度挑戦する ↻</button>
+    <button id="homeBtn" class="small-btn" style="display:block;margin:12px auto 0">タイトルに戻る</button>
+  </section>
+
+  <footer>🌷 コツコツ学んで、合格を目指そう！<br>学習用アプリ「精神保健福祉士 合格への道」</footer>
+</main>
+
+<script>
+"use strict";
+
+// 学習用オリジナル例題です。公式の過去問を転載したものではありません。
+const questionBank = [
+  {
+    question: "精神保健福祉士の資格について定めている法律はどれ？",
+    choices: ["社会福祉法", "精神保健福祉士法", "医療法", "介護保険法"],
+    answer: 1,
+    explanation: "精神保健福祉士は「精神保健福祉士法」に基づく国家資格です。"
+  },
+  {
+    question: "ソーシャルワークにおいて、本人の意思や選択を尊重する考え方として最も適切なものはどれ？",
+    choices: ["自己決定の尊重", "専門職による一方的な決定", "支援者の価値観の優先", "本人への情報提供の制限"],
+    answer: 0,
+    explanation: "本人が自分の生活や支援について選択できるように支える「自己決定の尊重」は、相談援助の重要な原則です。"
+  },
+  {
+    question: "相談援助における傾聴の説明として、最も適切なものはどれ？",
+    choices: ["話を途中で遮り結論を伝える", "支援者の経験を中心に話す", "相手の話や気持ちを受け止めて聴く", "すぐに助言だけを行う"],
+    answer: 2,
+    explanation: "傾聴では、相手の話の内容だけでなく、気持ちや背景にも関心を向け、理解しようとする姿勢が大切です。"
+  },
+  {
+    question: "地域で暮らす精神障害のある人への支援として、最も適切なものはどれ？",
+    choices: ["本人の希望を確認せず入院を勧める", "医療・福祉・住まいなどの関係機関と連携する", "家族だけに支援を任せる", "地域のサービス利用を制限する"],
+    answer: 1,
+    explanation: "地域生活を支えるには、本人の希望を中心に、医療・福祉・住まい・就労などの関係機関が連携することが重要です。"
+  },
+  {
+    question: "精神保健福祉士が相談援助を行う際の基本姿勢として、最も適切なものはどれ？",
+    choices: ["本人の尊厳と権利を尊重する", "支援者の考えを優先する", "本人の秘密を関係のない人にも共有する", "本人の参加なしに支援方針を決める"],
+    answer: 0,
+    explanation: "本人の尊厳や権利を尊重し、本人とともに支援の方向性を考えることが基本です。個人情報の適切な取扱いも欠かせません。"
+  },
+  {
+    question: "ストレングス視点に基づく支援として、最も適切なものはどれ？",
+    choices: ["できないことだけに注目する", "本人の強みや可能性を見つけて活用する", "支援者がすべて代わりに行う", "課題を本人の責任だけにする"],
+    answer: 1,
+    explanation: "ストレングス視点では、本人の能力、関心、経験、周囲の資源などの強みを見つけ、支援に活かします。"
+  },
+  {
+    question: "インフォームド・コンセントの説明として、最も適切なものはどれ？",
+    choices: ["説明をせず専門職が決めること", "本人が十分な説明を受け、理解したうえで同意すること", "家族だけが決定すること", "同意を一度得たら説明を省略すること"],
+    answer: 1,
+    explanation: "インフォームド・コンセントは、必要な情報について説明を受け、理解したうえで本人が同意することを基本とします。"
+  },
+  {
+    question: "多職種連携を行う主な目的として、最も適切なものはどれ？",
+    choices: ["職種ごとに情報を完全に分断する", "支援者の負担を本人に移す", "異なる専門性を活かして包括的に支援する", "一つの職種だけで支援を完結させる"],
+    answer: 2,
+    explanation: "多職種連携では、それぞれの専門性を活かし、必要な情報を適切に共有して、本人を中心とした支援を行います。"
+  },
+  {
+    question: "相談援助における守秘義務について、最も適切なものはどれ？",
+    choices: ["知人から聞かれたら相談内容を話してよい", "本人の情報はSNSに載せてもよい", "業務上知った秘密を正当な理由なく漏らしてはならない", "支援が終われば秘密を守る必要はない"],
+    answer: 2,
+    explanation: "精神保健福祉士には法律上の守秘義務があります。個人情報は支援に必要な範囲で適切に取り扱います。"
+  },
+  {
+    question: "エンパワメントの考え方に最も近い支援はどれ？",
+    choices: ["本人の力や選択する力を引き出す", "本人の代わりにすべて決める", "本人の意見を聞かずに指示する", "本人の可能性を最初から否定する"],
+    answer: 0,
+    explanation: "エンパワメントは、本人が持つ力を発揮し、自分の生活や環境に働きかけられるよう支える考え方です。"
+  }
+];
+
+let questions = [];
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+
+const $ = (id) => document.getElementById(id);
+const screens = ["home", "quiz", "result"];
+
+function showScreen(name) {
+  screens.forEach(id => $(id).classList.toggle("hidden", id !== name));
+}
+
+function shuffle(array) {
+  const copy = [...array];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function startGame() {
+  questions = shuffle(questionBank).slice(0, 5);
+  currentIndex = 0;
+  score = 0;
+  showScreen("quiz");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[currentIndex];
+  $("questionNumber").textContent = `第${currentIndex + 1}問 / 5問`;
+  $("scoreLabel").textContent = `正解 ${score}問`;
+  $("progress").style.width = `${(currentIndex / 5) * 100}%`;
+  $("questionText").textContent = q.question;
+  $("feedback").className = "feedback hidden";
+  $("feedback").textContent = "";
+  $("nextBtn").classList.add("hidden");
+  $("nextBtn").textContent = currentIndex === 4 ? "結果を見る 🎉" : "次の問題へ →";
+
+  const choices = $("choices");
+  choices.replaceChildren();
+  q.choices.forEach((choice, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "choice";
+    button.textContent = `${index + 1}. ${choice}`;
+    button.addEventListener("click", () => selectAnswer(index));
+    choices.appendChild(button);
+  });
+}
+
+function selectAnswer(selectedIndex) {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentIndex];
+  const buttons = [...$("choices").querySelectorAll("button")];
+  buttons.forEach((button, index) => {
+    button.disabled = true;
+    if (index === q.answer) button.classList.add("correct");
+    else if (index === selectedIndex) button.classList.add("wrong");
+  });
+
+  const isCorrect = selectedIndex === q.answer;
+  if (isCorrect) score++;
+  $("scoreLabel").textContent = `正解 ${score}問`;
+  $("progress").style.width = `${((currentIndex + 1) / 5) * 100}%`;
+
+  const feedback = $("feedback");
+  feedback.className = `feedback ${isCorrect ? "good" : "bad"}`;
+  const heading = document.createElement("strong");
+  heading.textContent = isCorrect ? "⭕ 正解！" : "❌ 残念。不正解です。";
+  const detail = document.createElement("span");
+  detail.textContent = `正解：${q.choices[q.answer]}　${q.explanation}`;
+  feedback.replaceChildren(heading, detail);
+  $("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion() {
+  if (!answered) return;
+  currentIndex++;
+  if (currentIndex < 5) renderQuestion();
+  else showResult();
+}
+
+function showResult() {
+  showScreen("result");
+  $("resultScore").textContent = `${score} / 5 問`;
+  $("resultMessage").textContent =
+    score === 5 ? "🌸 全問正解！すばらしい！" :
+    score >= 3 ? "👏 いい調子！解説を復習しよう！" :
+    "🌱 一歩ずつ復習していこう！";
+  $("resultDetail").textContent = `正答率 ${score * 20}%。何度も挑戦して知識を定着させよう。`;
+}
+
+$("startBtn").addEventListener("click", startGame);
+$("againBtn").addEventListener("click", startGame);
+$("nextBtn").addEventListener("click", nextQuestion);
+$("homeBtn").addEventListener("click", () => showScreen("home"));
+</script>
+</body>
+</html>
